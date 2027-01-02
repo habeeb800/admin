@@ -1374,15 +1374,19 @@ function loadMonthly(){
     entries.sort((a,b)=>(parseInt(a.k)||999)-(parseInt(b.k)||999));
     const mNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
     const mLabel=mNames[parseInt(month.slice(5,7),10)-1]+' '+month.slice(0,4);
-    let sh='*PVSS – '+mLabel+'*\nReceived: ₹'+fmt(d.totalReceived)+'\n';
+    const LINE='━━━━━━━━━━━━━━━';
+    const shRow=t=>t.replace(/^\s*(\d+)\.\s*/,'$1 ▸ ').replace(/ – (₹[\d,]+)$/,' — *$1*').replace(/ – /,' — ');
+    const shList=(title,list)=>list.length?'\n'+title+' *('+list.length+')*\n\n'+list.map(shRow).join('\n')+'\n':'';
+    let sh='🏦 *PVSS SAVINGS SCHEME*\n📅 *'+mLabel+' Statement*\n'+LINE+'\n✅ Received : *₹'+fmt(d.totalReceived)+'*\n';
     if(showDues){
-      sh+='Pending: ₹'+fmt(totalDue)+'\n';
-      if(shUnpaid.length)sh+='\n🔴 *Not paid ('+shUnpaid.length+')*\n'+shUnpaid.join('\n')+'\n';
-      if(shShort.length)sh+='\n🟠 *Partly paid ('+shShort.length+')*\n'+shShort.join('\n')+'\n';
-      if(shPaid.length)sh+='\n✅ *Paid ('+shPaid.length+')*\n'+shPaid.join('\n')+'\n';
+      sh+='⏳ Pending : *₹'+fmt(totalDue)+'*\n'+LINE+'\n';
+      sh+=shList('🔴 *NOT PAID*',shUnpaid);
+      sh+=shList('🟠 *PARTLY PAID*',shShort);
+      sh+=shList('🟢 *PAID*',shPaid);
     } else {
-      sh+='\n*Member-wise*\n'+d.members.map(m=>m.member+' – ₹'+fmt(m.savings+m.emergency+m.repayment)).join('\n')+'\n';
+      sh+=LINE+'\n'+shList('👥 *MEMBER-WISE*',d.members.map(m=>m.member+' – ₹'+fmt(m.savings+m.emergency+m.repayment)));
     }
+    sh+='\n'+LINE+'\n'+(showDues&&totalDue>0?'🙏 _Kindly pay at the earliest. Thank you!_\n':'')+'_Puthan Veettil Savings Scheme_';
     window._msShareText=sh;
     imgRows.sort((a,b)=>(parseInt(a.k)||999)-(parseInt(b.k)||999));
     window._msImg={label:mLabel,received:d.totalReceived,pending:showDues?totalDue:null,unpaid:unpaidCount,rows:imgRows};
